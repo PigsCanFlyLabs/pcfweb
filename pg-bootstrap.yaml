@@ -19,7 +19,7 @@
 #         username=postgres, password=...)
 #       - pcfweb-internal-pg-secret   (kubernetes.io/basic-auth:
 #         username=pigscanfly, password=...)
-#       - pg-backup                   (PG_ACCESS_KEY_ID / PG_ACCESS_SECRET_KEY
+#       - pcfweb-pg-backup            (PG_ACCESS_KEY_ID / PG_ACCESS_SECRET_KEY
 #         for the pcfweb-pg-backup B2 bucket)
 #
 # The app connects through the operator-created `pcfweb-pg-rw` Service
@@ -44,10 +44,10 @@ spec:
     endpointURL: "https://s3.us-west-004.backblazeb2.com"
     s3Credentials:
       accessKeyId:
-        name: pg-backup
+        name: pcfweb-pg-backup
         key: PG_ACCESS_KEY_ID
       secretAccessKey:
-        name: pg-backup
+        name: pcfweb-pg-backup
         key: PG_ACCESS_SECRET_KEY
 
     # gzip, not the old in-tree bzip2: matches fhi-pg-main-9's store, and

@@ -845,7 +845,7 @@ above — it just moves the thumbnail alongside it.
      username `postgres` + password.
    - `pcfweb-internal-pg-secret` — `kubernetes.io/basic-auth`,
      username `pigscanfly` + password (the app role).
-   - `pg-backup` — `PG_ACCESS_KEY_ID` / `PG_ACCESS_SECRET_KEY` for the
+   - `pcfweb-pg-backup` — `PG_ACCESS_KEY_ID` / `PG_ACCESS_SECRET_KEY` for the
      `pcfweb-pg-backup` B2 bucket (use a bucket dedicated to pcfweb).
    - `pcfweb-secret` — the app env (SECRET_KEY, Stripe, email, …), plus the
      optional `DJANGO_SUPERUSER_*` trio for the admin account (see

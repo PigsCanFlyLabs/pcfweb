@@ -103,12 +103,16 @@ spec:
           # backup. Before August 2026 this cluster had NO completed backup
           # at all and nothing alerted; do not let that repeat.
           #
-          # The absent() arm covers the case that failure actually looked
-          # like: with no backup series at all, the age comparison has
-          # nothing to compare and so never fires.
+          # Reads the barman-cloud PLUGIN's metric. The in-tree
+          # cnpg_collector_last_available_backup_timestamp is pinned at 0 for
+          # plugin backups, so alerting on it fires forever even when backups
+          # work (it did, Nov 2026). The absent() arm covers the other failure
+          # shape: with no backup series at all, the age comparison has
+          # nothing to compare and never fires (and a future metric rename
+          # cannot silently disarm this alert).
           expr: >-
-            (time() - cnpg_collector_last_available_backup_timestamp{namespace="pcfweb", pod=~"pcfweb-pg-.*"}) > 93600
-            or absent(cnpg_collector_last_available_backup_timestamp{namespace="pcfweb", pod=~"pcfweb-pg-.*"})
+            (time() - barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="pcfweb", pod=~"pcfweb-pg-.*"}) > 93600
+            or absent(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="pcfweb", pod=~"pcfweb-pg-.*"})
           for: 30m
           labels:
             severity: critical
