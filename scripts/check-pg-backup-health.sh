@@ -224,11 +224,15 @@ done
 # --- 8. newest completed base backup fresh enough ----------------------------
 info "=== [8] base backup freshness ==="
 NEWEST_DONE=""
-while IFS=' ' read -r BNAME BPHASE BSTOP; do
+# Match on spec.cluster.name, not the cnpg.io/cluster label: only Backups a
+# ScheduledBackup mints carry that label, so a label selector misses every
+# hand-made (kubectl apply'd) Backup.
+while IFS=' ' read -r BNAME BCLUSTER BPHASE BSTOP; do
+  [ "$BCLUSTER" = "$CLUSTER" ] || continue
   [ "$BPHASE" = "completed" ] && [ -n "$BSTOP" ] && [ "$BSTOP" != "<none>" ] && NEWEST_DONE="$BNAME $BSTOP"
-done < <(kubectl -n "$NAMESPACE" get backup -l "cnpg.io/cluster=$CLUSTER" \
+done < <(kubectl -n "$NAMESPACE" get backup \
   --sort-by=.metadata.creationTimestamp \
-  -o custom-columns='NAME:.metadata.name,PHASE:.status.phase,STOP:.status.stoppedAt' \
+  -o custom-columns='NAME:.metadata.name,CLUSTER:.spec.cluster.name,PHASE:.status.phase,STOP:.status.stoppedAt' \
   --no-headers 2>/dev/null || true)
 if [ -z "$NEWEST_DONE" ]; then
   fail "no COMPLETED backup exists for $CLUSTER"
